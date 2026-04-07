@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>词汇数据管理平台</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="layout">
+
+        <!-- ===== LEFT SIDEBAR ===== -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>数据域</h2>
+                <div class="total-count" id="totalCount">共 0 条</div>
+            </div>
+            <ul class="domain-list" id="domainList">
+                <!-- Populated by app.js -->
+            </ul>
+        </aside>
+
+        <!-- ===== RIGHT MAIN AREA ===== -->
+        <main class="main-area">
+
+            <!-- TOOLBAR -->
+            <div class="toolbar">
+                <div class="toolbar-left">
+                    <input type="text" id="searchKeyword" placeholder="搜索 EN / AR / ES / JA / ZH...">
+                    <input type="date" id="dateFrom" title="起始日期">
+                    <span class="date-sep">至</span>
+                    <input type="date" id="dateTo" title="截止日期">
+                    <button class="btn btn-primary" id="btnSearch">搜索</button>
+                    <button class="btn btn-secondary" id="btnReset">重置</button>
+                </div>
+                <div class="toolbar-right">
+                    <button class="btn btn-success" id="btnAdd">＋ 新增记录</button>
+                </div>
+            </div>
+
+            <!-- ACTIVE FILTER INDICATOR -->
+            <div class="filter-bar" id="filterBar"></div>
+
+            <!-- DATA TABLE -->
+            <div class="table-wrapper">
+                <table class="data-table" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th style="width:120px">ID</th>
+                            <th style="width:72px">领域</th>
+                            <th>EN</th>
+                            <th>AR</th>
+                            <th>ES</th>
+                            <th>JA</th>
+                            <th>ZH</th>
+                            <th style="width:96px">日期</th>
+                            <th style="width:88px">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+                <div class="empty-state" id="emptyState" style="display:none">暂无数据</div>
+                <div class="loading-state" id="loadingState" style="display:none">加载中…</div>
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="pagination" id="pagination">
+                <button class="btn btn-sm" id="btnPrev" disabled>&#8249; 上一页</button>
+                <span id="pageInfo">第 1 页 / 共 1 页</span>
+                <button class="btn btn-sm" id="btnNext" disabled>下一页 &#8250;</button>
+                <span id="totalInfo" class="total-info"></span>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===== MODAL: Add / Edit ===== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">新增记录</h3>
+                <button class="modal-close" id="btnModalClose">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="recordForm" autocomplete="off">
+                    <input type="hidden" id="formRecordId">
+
+                    <div class="form-row">
+                        <label>领域 <span class="required">*</span></label>
+                        <select id="formDomain">
+                            <option value="">请选择领域</option>
+                            <option value="医疗">医疗</option>
+                            <option value="制造业">制造业</option>
+                            <option value="能源">能源</option>
+                            <option value="法律">法律</option>
+                            <option value="国际">国际</option>
+                            <option value="教育">教育</option>
+                            <option value="金融">金融</option>
+                            <option value="科技">科技</option>
+                            <option value="汽车">汽车</option>
+                            <option value="体育">体育</option>
+                            <option value="游戏">游戏</option>
+                        </select>
+                        <small id="domainNote" class="field-note" style="display:none">
+                            编辑时不可更改领域（领域已编码进 ID）
+                        </small>
+                    </div>
+
+                    <div class="form-row">
+                        <label>EN（英语）</label>
+                        <input type="text" id="formEn" placeholder="English term">
+                    </div>
+                    <div class="form-row">
+                        <label>ZH（中文）</label>
+                        <input type="text" id="formZh" placeholder="中文术语">
+                    </div>
+                    <div class="form-row">
+                        <label>AR（阿拉伯语）</label>
+                        <input type="text" id="formAr" placeholder="المصطلح العربي" dir="rtl">
+                    </div>
+                    <div class="form-row">
+                        <label>ES（西班牙语）</label>
+                        <input type="text" id="formEs" placeholder="Término en español">
+                    </div>
+                    <div class="form-row">
+                        <label>JA（日语）</label>
+                        <input type="text" id="formJa" placeholder="日本語の用語">
+                    </div>
+                    <div class="form-row">
+                        <label>日期</label>
+                        <input type="date" id="formDate">
+                    </div>
+
+                    <div class="modal-error" id="modalError" style="display:none"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btnCancel">取消</button>
+                <button class="btn btn-primary" id="btnSave">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODAL: Confirm Delete ===== -->
+    <div class="modal-overlay" id="confirmOverlay">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>确认删除</h3>
+            </div>
+            <div class="modal-body">
+                <p id="confirmMessage">确定要删除这条记录吗？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btnConfirmCancel">取消</button>
+                <button class="btn btn-danger" id="btnConfirmDelete">删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
